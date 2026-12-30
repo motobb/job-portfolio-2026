@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}手动检测 · 内部威胁检测与预警系统{% endblock %}
+{% block heading %}手动录入检测{% endblock %}
+{% block subheading %}录入某用户某一天的 14 项行为特征，即时输出异常分与预警级别{% endblock %}
+
+{% block content %}
+{% set cols = {'iforest': 'score_if', 'lof': 'score_lof', 'autoencoder': 'score_ae'} %}
+
+{% if result %}
+<div class="card">
+  <div class="result-head">
+    <div>
+      <div class="note">用户 {{ result.user_id }} · 比对基准：{{ result.baseline_name }}</div>
+      <div class="big {{ result.level }}">{{ '%.3f'|format(result.scores.score) }}</div>
+    </div>
+    <span class="pill {{ result.level }}" style="font-size:14px;padding:5px 14px">
+      {{ result.level|level_cn }}
+    </span>
+    <div class="note" style="margin-left:auto;text-align:right">
+      判定线：综合分 ≥ {{ high_th }} 高危<br>≥ {{ medium_th }} 中危
+    </div>
+  </div>
+
+  <div class="model-scores">
+    {% for key, name in model_cn.items() %}
+    <div class="model-score">
+      <div class="name">{{ name }}</div>
+      <div class="val">{{ '%.3f'|format(result.scores[cols[key]]) }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div>
+    <h2 style="font-size:14px;margin:0 0 8px">命中特征（当天值 vs 个人基线）</h2>
+    {% if result.hits %}
+      {% for h in result.hits %}
+      <span class="chip hot">{{ h.name }} {{ h.value }}（基线 {{ h.baseline }}，z={{ h.z }}）</span>
+      {% endfor %}
+    {% else %}
+      <span class="note">14 项特征均未明显偏离个人基线（各项 z &lt; 0.8），判为正常工作日。</span>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<form method="post" action="/manual">
+  <div class="card">
+    <div class="card-head">
+      <h2>待检测记录</h2>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="note">用户 ID（选填，填了按该用户的个人基线比对）</span>
+        <input name="user_id" value="{{ result.user_id if result else '' }}"
+               placeholder="如 U007" style="width:110px;padding:7px 10px;border:1px solid #D8E1F2;border-radius:7px">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      {% for dim, items in groups.items() %}
+      <div class="field-group">
+        <h3>{{ dim }}<small>{{ items|length }} 项</small></h3>
+        {% for it in items %}
+        <div class="field">
+          <label>{{ it.name }}<span class="code">{{ it.code.split('_')[0] }}</span></label>
+          <input type="number" step="0.01" min="0" name="{{ it.code }}" value="{{ it.default }}">
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="actions">
+      <button class="btn" type="submit">开始检测</button>
+      <a class="btn ghost" href="/manual">重置为基线值</a>
+      <span class="note">
+        默认值取全局均值；把「文件导出次数」改成 12、「敏感资源访问」改成 9、
+        「非工作时间占比」改成 0.8，就能看到一条典型的高危记录。
+      </span>
+    </div>
+  </div>
+</form>
+{% endblock %}

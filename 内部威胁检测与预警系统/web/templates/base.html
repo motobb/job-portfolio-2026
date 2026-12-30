@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}内部威胁检测与预警系统{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='echarts.min.js') }}"></script>
+<script>
+  // 本地文件缺失时回退 CDN（答辩现场断网也能用本地版本）
+  if (!window.echarts) {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"><\/script>');
+  }
+</script>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">
+      <span class="logo">ITD</span>
+      <div class="brand-txt">
+        <b>内部威胁检测</b>
+        <small>与预警系统</small>
+      </div>
+    </div>
+    <nav class="nav">
+      {% set qs = ('?date=' ~ nav_date) if nav_date else '' %}
+      <a href="/{{ qs }}" class="{{ 'on' if request.path == '/' else '' }}">
+        <span class="dot"></span>风险总览
+      </a>
+      <a href="/alerts{{ qs }}" class="{{ 'on' if request.path.startswith('/alerts') else '' }}">
+        <span class="dot"></span>预警记录
+      </a>
+      <a href="/manual" class="{{ 'on' if request.path.startswith('/manual') else '' }}">
+        <span class="dot"></span>手动检测
+      </a>
+    </nav>
+    <div class="side-foot">
+      <div class="kv"><span>数据源</span><b>{{ source_name }}</b></div>
+      <div class="kv"><span>基线期</span><b>{{ bundle_meta.get('date_start','—') }} 起</b></div>
+      <div class="kv"><span>高危阈值</span><b>{{ high_th }}</b></div>
+      <div class="kv"><span>中危阈值</span><b>{{ medium_th }}</b></div>
+      <div class="tip">本科毕业设计原型系统<br>河北经贸大学 · 网络工程</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>{% block heading %}风险总览{% endblock %}</h1>
+        <p class="sub">{% block subheading %}基于无监督异常检测的用户行为监控{% endblock %}</p>
+      </div>
+      <div class="topbar-right">
+        {% block topbar_extra %}{% endblock %}
+      </div>
+    </header>
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

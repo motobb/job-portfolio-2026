@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}用户趋势 · {{ user_id }}{% endblock %}
+{% block heading %}用户详情 · {{ user_id }}{% endblock %}
+{% block subheading %}{% if window_start %}近 60 天行为走势（{{ window_start }} ~ {{ window_end }}）{% else %}14 项行为特征与三模型分数的历史走势{% endif %}{% endblock %}
+
+{% block content %}
+{% if series is not none and series|length > 0 %}
+<div class="kpis">
+  <div class="kpi {{ 'alarm' if last['level'] == 'high' else ('warn' if last['level'] == 'medium' else '') }}">
+    <div class="label">最近一次综合分（{{ last['date'] }}）</div>
+    <div class="value">{{ '%.3f'|format(last['score']) }}</div>
+  </div>
+  <div class="kpi">
+    <div class="label">最近级别</div>
+    <div class="value" style="font-size:20px">
+      <span class="pill {{ last['level'] }}">{{ last['level']|level_cn }}</span>
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="label">窗口内最高分</div>
+    <div class="value">{{ '%.3f'|format(series['score'].max()) }}</div>
+  </div>
+  <div class="kpi">
+    <div class="label">预警次数</div>
+    <div class="value">{{ alerts|length }}<span class="unit">次</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>三模型分数走势<span class="hint">粗线为综合分（三者均值）</span></h2>
+    <span class="note">阈值 高危 {{ high_th }} / 中危 {{ medium_th }}</span>
+  </div>
+  <div id="scoreChart" style="height:250px"></div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>单特征走势</h2>
+    <select id="featureSelect"></select>
+  </div>
+  <div id="featureChart" style="height:220px"></div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>该用户预警记录</h2></div>
+  {% if alerts|length > 0 %}
+  <table>
+    <thead>
+      <tr>
+        <th style="width:104px">日期</th>
+        <th>级别</th>
+        <th class="num">综合分</th>
+        <th>命中特征</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for _, a in alerts.iterrows() %}
+      <tr>
+        <td class="mono">{{ a['date'] }}</td>
+        <td><span class="pill {{ a['level'] }}">{{ a['level']|level_cn }}</span></td>
+        <td class="num">{{ '%.3f'|format(a['score']) }}</td>
+        <td>
+          {% for chip in a['features'].split('；') %}
+          <span class="chip {{ 'hot' if a['level'] == 'high' else '' }}">{{ chip }}</span>
+          {% endfor %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty">该用户没有中危及以上记录</div>{% endif %}
+</div>
+
+<script>
+  var DATA = {{ chart_json|tojson }};
+  var HIGH = Number("{{ high_th }}"), MED = Number("{{ medium_th }}");
+
+  function markLines() {
+    return {
+      symbol: 'none', silent: true,
+      label: { formatter: '', color: '#6B7280' },
+      lineStyle: { width: 1, type: 'dashed' },
+      data: [
+        { yAxis: HIGH, lineStyle: { color: '#B3261E', type: 'dashed' } },
+        { yAxis: MED, lineStyle: { color: '#B45309', type: 'dashed' } }
+      ]
+    };
+  }
+
+  if (window.echarts && DATA.dates) {
+    // ---- 分数图 ----
+    var c1 = echarts.init(document.getElementById('scoreChart'));
+    c1.setOption({
+      grid: { left: 44, right: 16, top: 30, bottom: 28 },
+      tooltip: { trigger: 'axis' },
+      legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 10 },
+      xAxis: {
+        type: 'category', data: DATA.dates,
+        axisLine: { lineStyle: { color: '#D7E2F8' } },
+        axisLabel: { color: '#6B7280', fontSize: 11 }
+      },
+      yAxis: {
+        type: 'value', min: 0, max: 1,
+        splitLine: { lineStyle: { color: '#F1F5FD' } },
+        axisLabel: { color: '#6B7280', fontSize: 11 }
+      },
+      series: [
+        { name: '综合分', type: 'line', data: DATA.score, smooth: true,
+          lineStyle: { width: 2.4, color: '#063F98' }, itemStyle: { color: '#063F98' },
+          areaStyle: { color: 'rgba(6,63,152,.06)' }, markLine: markLines() },
+        { name: '孤立森林', type: 'line', data: DATA.score_if, smooth: true,
+          lineStyle: { width: 1.2, color: '#8AA5D2' }, itemStyle: { color: '#8AA5D2' }, symbol: 'none' },
+        { name: 'LOF', type: 'line', data: DATA.score_lof, smooth: true,
+          lineStyle: { width: 1.2, color: '#5B86C9' }, itemStyle: { color: '#5B86C9' }, symbol: 'none' },
+        { name: '自编码器', type: 'line', data: DATA.score_ae, smooth: true,
+          lineStyle: { width: 1.2, color: '#B48A3C' }, itemStyle: { color: '#B48A3C' }, symbol: 'none' }
+      ]
+    });
+
+    // ---- 特征图 ----
+    var c2 = echarts.init(document.getElementById('featureChart'));
+    var sel = document.getElementById('featureSelect');
+    DATA.feature_list.forEach(function (code) {
+      var opt = document.createElement('option');
+      opt.value = code;
+      opt.textContent = code + ' ' + (DATA.feature_cn[code] || '');
+      sel.appendChild(opt);
+    });
+    sel.value = DATA.default_feature || DATA.feature_list[0];
+
+    function drawFeature(code) {
+      var values = DATA.features[code] || [];
+      var avg = values.reduce(function (a, b) { return a + b; }, 0) / (values.length || 1);
+      c2.setOption({
+        grid: { left: 44, right: 16, top: 20, bottom: 28 },
+        tooltip: { trigger: 'axis' },
+        xAxis: {
+          type: 'category', data: DATA.dates,
+          axisLine: { lineStyle: { color: '#D7E2F8' } },
+          axisLabel: { color: '#6B7280', fontSize: 11 }
+        },
+        yAxis: {
+          type: 'value',
+          splitLine: { lineStyle: { color: '#F1F5FD' } },
+          axisLabel: { color: '#6B7280', fontSize: 11 }
+        },
+        series: [{
+          name: DATA.feature_cn[code] || code,
+          type: 'line', data: values, smooth: true, symbolSize: 4,
+          lineStyle: { width: 2, color: '#063F98' }, itemStyle: { color: '#063F98' },
+          areaStyle: { color: 'rgba(6,63,152,.06)' },
+          markLine: {
+            symbol: 'none', silent: true, label: { formatter: '均值', color: '#6B7280' },
+            lineStyle: { color: '#9AA9C4', type: 'dashed' },
+            data: [{ yAxis: Number(avg.toFixed(2)) }]
+          }
+        }]
+      }, true);
+    }
+    sel.addEventListener('change', function () { drawFeature(sel.value); });
+    drawFeature(sel.value);
+
+    window.addEventListener('resize', function () { c1.resize(); c2.resize(); });
+  }
+</script>
+{% else %}
+<div class="card"><div class="empty">该用户暂无特征记录</div></div>
+{% endif %}
+{% endblock %}

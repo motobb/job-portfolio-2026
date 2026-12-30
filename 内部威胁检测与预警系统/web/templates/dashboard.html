@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}风险总览 · 内部威胁检测与预警系统{% endblock %}
+{% block heading %}风险总览{% endblock %}
+{% block subheading %}{{ date }} 检测结果 · 数据源：{{ source_name }}{% endblock %}
+
+{% block topbar_extra %}
+<form method="get" action="/">
+  <select name="date" onchange="this.form.submit()">
+    {% for d in all_dates %}
+    <option value="{{ d }}" {{ 'selected' if d == date else '' }}>{{ d }}</option>
+    {% endfor %}
+  </select>
+</form>
+{% endblock %}
+
+{% block content %}
+<div class="kpis">
+  <div class="kpi">
+    <div class="label">当日检测记录</div>
+    <div class="value">{{ kpi.scored }}<span class="unit">条</span></div>
+  </div>
+  <div class="kpi alarm">
+    <div class="label">高危</div>
+    <div class="value">{{ kpi.high }}<span class="unit">条</span></div>
+  </div>
+  <div class="kpi warn">
+    <div class="label">中危</div>
+    <div class="value">{{ kpi.medium }}<span class="unit">条</span></div>
+  </div>
+  <div class="kpi">
+    <div class="label">最高综合分</div>
+    <div class="value">{{ kpi.top_score }}<span class="unit">/ 1.0</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>近 14 日预警趋势<span class="hint">按日统计高危 / 中危条数</span></h2>
+    <span class="note">高危阈值 ≥ {{ high_th }} ｜ 中危 ≥ {{ medium_th }}</span>
+  </div>
+  <div id="trendChart" style="height:240px"></div>
+</div>
+
+  <div class="card">
+  <div class="card-head">
+    <h2>近 {{ rank_window }} 日风险榜<span class="hint">按窗口内最大综合分排序，前 15 名</span></h2>
+    <span class="note">高危阈值 ≥ {{ high_th }} ｜ 中危 ≥ {{ medium_th }} ｜ 中危需连续 {{ alert_streak }} 天才计告警</span>
+  </div>
+  {% if ranking is not none and ranking|length > 0 %}
+  <table>
+    <thead>
+      <tr>
+        <th style="width:44px">#</th>
+        <th>用户</th>
+        <th style="width:190px">综合分</th>
+        <th class="num">孤立森林</th>
+        <th class="num">LOF</th>
+        <th class="num">自编码器</th>
+        <th>级别</th>
+        <th style="width:104px">峰值日</th>
+        <th style="width:132px">窗口内触达</th>
+        <th>命中特征（峰值日 vs 个人基线）</th>
+        <th style="width:70px">标注</th>
+        <th style="width:62px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for _, row in ranking.iterrows() %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td class="mono">{{ row['user_id'] }}</td>
+        <td>
+          <div class="bar">
+            <div class="bar-track">
+              <div class="bar-fill {{ row['level'] }}" style="width: {{ (row['score'] * 100)|round(0) }}%"></div>
+            </div>
+            <span class="bar-val">{{ '%.3f'|format(row['score']) }}</span>
+          </div>
+        </td>
+        <td class="num">{{ '%.3f'|format(row['score_if']) }}</td>
+        <td class="num">{{ '%.3f'|format(row['score_lof']) }}</td>
+        <td class="num">{{ '%.3f'|format(row['score_ae']) }}</td>
+        <td><span class="pill {{ row['level'] }}">{{ row['level']|level_cn }}</span></td>
+        <td class="mono" style="white-space:nowrap">{{ row['peak_date'] }}</td>
+        <td class="note" style="white-space:nowrap">
+          {% if row['high_days'] %}高危 {{ row['high_days']|int }} 天{% endif %}
+          {% if row['high_days'] and row['medium_days'] %} / {% endif %}
+          {% if row['medium_days'] %}中危 {{ row['medium_days']|int }} 天{% endif %}
+          {% if not row['high_days'] and not row['medium_days'] %}—{% endif %}
+        </td>
+        <td>
+          {% if row['level'] != 'low' and row['top_features'] and row['top_features'] != '—' %}
+            {% for chip in row['top_features'].split('；') %}
+              <span class="chip {{ 'hot' if row['level'] == 'high' else '' }}">{{ chip }}</span>
+            {% endfor %}
+          {% elif row['level'] == 'low' %}
+            <span class="note">—</span>
+          {% else %}
+            <span class="note">无明显偏离</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if row['true_label'] == 1 %}<span class="pill high">内鬼</span>
+          {% else %}<span class="note">—</span>{% endif %}
+        </td>
+        <td style="white-space:nowrap"><a href="/user/{{ row['user_id'] }}?date={{ row['peak_date'] }}">详情</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">当天没有检测记录</div>
+  {% endif %}
+</div>
+
+<script>
+  var trend = {{ trend_json|tojson }};
+  if (window.echarts) {
+    var chart = echarts.init(document.getElementById('trendChart'));
+    chart.setOption({
+      grid: { left: 44, right: 18, top: 24, bottom: 30 },
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['高危', '中危'], right: 0, top: 0, itemWidth: 10, itemHeight: 10 },
+      xAxis: {
+        type: 'category', data: trend.dates, boundaryGap: true,
+        axisLine: { lineStyle: { color: '#D7E2F8' } },
+        axisLabel: { color: '#6B7280', fontSize: 11 }
+      },
+      yAxis: {
+        type: 'value', minInterval: 1,
+        splitLine: { lineStyle: { color: '#F1F5FD' } },
+        axisLabel: { color: '#6B7280', fontSize: 11 }
+      },
+      series: [
+        {
+          name: '高危', type: 'bar', data: trend.high, barMaxWidth: 16,
+          itemStyle: { color: '#B3261E', borderRadius: [3, 3, 0, 0] }
+        },
+        {
+          name: '中危', type: 'bar', data: trend.medium, barMaxWidth: 16,
+          itemStyle: { color: '#B45309', borderRadius: [3, 3, 0, 0] }
+        }
+      ]
+    });
+    window.addEventListener('resize', function () { chart.resize(); });
+  }
+</script>
+{% endblock %}
