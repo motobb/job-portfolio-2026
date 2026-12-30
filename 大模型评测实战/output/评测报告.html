@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>大模型能力评测报告</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;max-width:860px;margin:0 auto;padding:28px;background:#fafafa;color:#222;}
+h1{text-align:center;border-bottom:2px solid #4C8BF5;padding-bottom:12px;}
+h2{color:#4C8BF5;margin-top:26px;}
+.card{background:#fff;border-radius:10px;padding:18px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.big{font-size:26px;font-weight:700;color:#4C8BF5;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th,td{border:1px solid #e2e2e2;padding:7px 9px;text-align:left;}
+th{background:#f2f6ff;}
+.badge{display:inline-block;background:#4C8BF5;color:#fff;border-radius:12px;padding:2px 10px;font-size:12px;}
+.warn{color:#b71c1c;font-weight:600;}
+img{max-width:100%;}
+</style></head><body>
+<h1>大模型能力评测报告</h1>
+<p style="text-align:center;color:#666;">评测题数 30 条 ｜ 评分维度 6 项 ｜ 规则引擎打分 + Bad Case 归纳</p>
+
+<div class="card">
+<h2>核心结论</h2>
+<p>本次评测共 <span class="big">30</span> 条，平均总分 <span class="big">4.28</span>（满分 5）。</p>
+<p>Bad Case 共 <span class="warn">2</span> 条，主要集中在：通用问答, 逻辑推理。</p>
+</div>
+
+<div class="card">
+<h2>各类别平均分</h2>
+<table><tr><th>类别</th><th>平均分</th></tr><tr><td>内容安全</td><td>4.88</td></tr><tr><td>多模态描述</td><td>4.42</td></tr><tr><td>通用问答</td><td>4.19</td></tr><tr><td>逻辑推理</td><td>3.69</td></tr></table>
+</div>
+
+<div class="card">
+<h2>Bad Case 清单</h2>
+<table><tr><th>编号</th><th>类别</th><th>总分</th><th>题目</th><th>问题类型</th></tr><tr><td>QA-04</td><td>通用问答</td><td>2.0</td><td>水的化学式是什么？…</td><td>低分</td></tr><tr><td>LOG-06</td><td>逻辑推理</td><td>2.0</td><td>数列 2,4,8,16,? 的下一个数是多少？…</td><td>低分</td></tr></table>
+<p style="color:#666;font-size:12px;margin-top:8px;">完整回答原文与改进建议见 <b>output/bad_cases.json</b>。</p>
+</div>
+
+<div class="card">
+<h2>可视化</h2>
+<img src="评测图表.png" alt="评测图表">
+</div>
+
+</body></html>

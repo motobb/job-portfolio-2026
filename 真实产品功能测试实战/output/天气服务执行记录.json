@@ -1,0 +1,272 @@
+[
+  {
+    "用例编号": "TC-31",
+    "状态码": 200,
+    "耗时s": 0.835,
+    "预期结果": "HTTP 200，current.temperature_2m 存在",
+    "实际结果": "HTTP 200｜0.835s｜当前温度=14.8",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=14.8"
+  },
+  {
+    "用例编号": "TC-32",
+    "状态码": 200,
+    "耗时s": 0.777,
+    "预期结果": "HTTP 200，返回北京附近坐标与当前温度",
+    "实际结果": "HTTP 200｜0.777s｜当前温度=-1.5",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=-1.5"
+  },
+  {
+    "用例编号": "TC-33",
+    "状态码": 200,
+    "耗时s": 0.205,
+    "预期结果": "HTTP 200，timezone=GMT",
+    "实际结果": "HTTP 200｜0.205s｜timezone=GMT",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=14.8"
+  },
+  {
+    "用例编号": "TC-34",
+    "状态码": 200,
+    "耗时s": 0.205,
+    "预期结果": "HTTP 200，timezone=Asia/Shanghai",
+    "实际结果": "HTTP 200｜0.205s｜timezone=Asia/Shanghai",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=14.8"
+  },
+  {
+    "用例编号": "TC-35",
+    "状态码": 200,
+    "耗时s": 0.206,
+    "预期结果": "HTTP 200，current_units.temperature_2m=°F",
+    "实际结果": "HTTP 200｜0.206s｜单位=°F",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=58.7"
+  },
+  {
+    "用例编号": "TC-36",
+    "状态码": 200,
+    "耗时s": 0.206,
+    "预期结果": "HTTP 200，current_units.wind_speed_10m=m/s",
+    "实际结果": "HTTP 200｜0.206s｜单位=m/s",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=None"
+  },
+  {
+    "用例编号": "TC-37",
+    "状态码": 200,
+    "耗时s": 0.209,
+    "预期结果": "HTTP 200，daily 含最高温与最低温数组",
+    "实际结果": "HTTP 200｜0.209s｜daily 字段=['time', 'temperature_2m_max', 'temperature_2m_min']",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜daily_len=7"
+  },
+  {
+    "用例编号": "TC-38",
+    "状态码": 200,
+    "耗时s": 0.204,
+    "预期结果": "HTTP 200，current 与 daily 均存在",
+    "实际结果": "HTTP 200｜0.204s｜current 与 daily 均返回",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=14.8｜daily_len=7"
+  },
+  {
+    "用例编号": "TC-39",
+    "状态码": 200,
+    "耗时s": 0.204,
+    "预期结果": "HTTP 200，daily.time 长度=1",
+    "实际结果": "HTTP 200｜0.204s｜daily_len=1",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜daily_len=1"
+  },
+  {
+    "用例编号": "TC-40",
+    "状态码": 200,
+    "耗时s": 0.206,
+    "预期结果": "HTTP 200，daily.time 长度=7",
+    "实际结果": "HTTP 200｜0.206s｜daily_len=7",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜daily_len=7"
+  },
+  {
+    "用例编号": "TC-41",
+    "状态码": 200,
+    "耗时s": 0.205,
+    "预期结果": "HTTP 200 或 400，不返回 500",
+    "实际结果": "HTTP 200｜0.205s｜返回 200，未出现 500",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜daily_len=16"
+  },
+  {
+    "用例编号": "TC-42",
+    "状态码": 400,
+    "耗时s": 0.208,
+    "预期结果": "HTTP 400，明确报错，不返回 500",
+    "实际结果": "HTTP 400｜0.208s｜返回 400，Forecast days is invalid. Allowed range 0 to 16. Given 17.",
+    "是否通过": "通过",
+    "响应摘要": "Forecast days is invalid. Allowed range 0 to 16. Given 17."
+  },
+  {
+    "用例编号": "TC-43",
+    "状态码": 200,
+    "耗时s": 0.206,
+    "预期结果": "HTTP 400 或 200，不崩溃",
+    "实际结果": "HTTP 200｜0.206s｜返回 200，未出现 500",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜daily_len=0"
+  },
+  {
+    "用例编号": "TC-44",
+    "状态码": 200,
+    "耗时s": 0.206,
+    "预期结果": "HTTP 200，daily.time 长度=8（含过去1天+7天预报）",
+    "实际结果": "HTTP 200｜0.206s｜daily_len=8",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜daily_len=8"
+  },
+  {
+    "用例编号": "TC-45",
+    "状态码": 200,
+    "耗时s": 0.205,
+    "预期结果": "HTTP 200 或 400，不返回 500",
+    "实际结果": "HTTP 200｜0.205s｜返回 200，未出现 500",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜daily_len=99"
+  },
+  {
+    "用例编号": "TC-46",
+    "状态码": 200,
+    "耗时s": 0.2,
+    "预期结果": "HTTP 400，明确报错",
+    "实际结果": "HTTP 200｜0.2s｜返回 200，keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,",
+    "是否通过": "不通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜daily_len=100"
+  },
+  {
+    "用例编号": "TC-47",
+    "状态码": 400,
+    "耗时s": 0.186,
+    "预期结果": "HTTP 200，daily.time 长度=3",
+    "实际结果": "HTTP 400｜0.186s｜daily_len=-1",
+    "是否通过": "不通过",
+    "响应摘要": "Parameter 'start_date' is out of allowed range from 2026-09-27 to 2027-01-13"
+  },
+  {
+    "用例编号": "TC-48",
+    "状态码": 400,
+    "耗时s": 0.188,
+    "预期结果": "HTTP 400，明确报错",
+    "实际结果": "HTTP 400｜0.188s｜返回 400，End-date must be larger or equals than start-date",
+    "是否通过": "通过",
+    "响应摘要": "End-date must be larger or equals than start-date"
+  },
+  {
+    "用例编号": "TC-49",
+    "状态码": 400,
+    "耗时s": 0.185,
+    "预期结果": "HTTP 400，明确报错",
+    "实际结果": "HTTP 400｜0.185s｜返回 400，Invalid date",
+    "是否通过": "通过",
+    "响应摘要": "Invalid date"
+  },
+  {
+    "用例编号": "TC-50",
+    "状态码": 400,
+    "耗时s": 0.189,
+    "预期结果": "HTTP 400，提示缺少 latitude",
+    "实际结果": "HTTP 400｜0.189s｜返回 400，Parameter 'latitude' and 'longitude' must have the same number of elem",
+    "是否通过": "通过",
+    "响应摘要": "Parameter 'latitude' and 'longitude' must have the same number of elements"
+  },
+  {
+    "用例编号": "TC-51",
+    "状态码": 400,
+    "耗时s": 0.206,
+    "预期结果": "HTTP 400，提示缺少 longitude",
+    "实际结果": "HTTP 400｜0.206s｜返回 400，Parameter 'latitude' and 'longitude' must have the same number of elem",
+    "是否通过": "通过",
+    "响应摘要": "Parameter 'latitude' and 'longitude' must have the same number of elements"
+  },
+  {
+    "用例编号": "TC-52",
+    "状态码": 200,
+    "耗时s": 0.205,
+    "预期结果": "HTTP 200 或 400，不返回 500",
+    "实际结果": "HTTP 200｜0.205s｜返回 200，未出现 500",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=-22.7"
+  },
+  {
+    "用例编号": "TC-53",
+    "状态码": 200,
+    "耗时s": 0.203,
+    "预期结果": "HTTP 200 或 400，不返回 500",
+    "实际结果": "HTTP 200｜0.203s｜返回 200，未出现 500",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=-21.1"
+  },
+  {
+    "用例编号": "TC-54",
+    "状态码": 400,
+    "耗时s": 0.204,
+    "预期结果": "HTTP 400，明确报错",
+    "实际结果": "HTTP 400｜0.204s｜返回 400，Latitude must be in range of -90 to 90°. Given: 91.0.",
+    "是否通过": "通过",
+    "响应摘要": "Latitude must be in range of -90 to 90°. Given: 91.0."
+  },
+  {
+    "用例编号": "TC-55",
+    "状态码": 200,
+    "耗时s": 0.207,
+    "预期结果": "HTTP 200 或 400，不返回 500",
+    "实际结果": "HTTP 200｜0.207s｜返回 200，未出现 500",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=24.9"
+  },
+  {
+    "用例编号": "TC-56",
+    "状态码": 400,
+    "耗时s": 0.204,
+    "预期结果": "HTTP 400，明确报错",
+    "实际结果": "HTTP 400｜0.204s｜返回 400，Longitude must be in range of -180 to 180°. Given: -181.0.",
+    "是否通过": "通过",
+    "响应摘要": "Longitude must be in range of -180 to 180°. Given: -181.0."
+  },
+  {
+    "用例编号": "TC-57",
+    "状态码": 400,
+    "耗时s": 0.205,
+    "预期结果": "HTTP 400，明确报错",
+    "实际结果": "HTTP 400｜0.205s｜返回 400，Invalid value: Cannot initialize SurfacePressureAndHeightVariable<Vari",
+    "是否通过": "通过",
+    "响应摘要": "Invalid value: Cannot initialize SurfacePressureAndHeightVariable<VariableAndPreviousDay, "
+  },
+  {
+    "用例编号": "TC-58",
+    "状态码": 400,
+    "耗时s": 0.206,
+    "预期结果": "HTTP 400，明确报错",
+    "实际结果": "HTTP 400｜0.206s｜返回 400，Invalid timezone",
+    "是否通过": "通过",
+    "响应摘要": "Invalid timezone"
+  },
+  {
+    "用例编号": "TC-59",
+    "状态码": 200,
+    "耗时s": 0.206,
+    "预期结果": "HTTP 200，响应时间 < 3 秒",
+    "实际结果": "HTTP 200｜0.206s｜耗时 0.206s",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=14.8"
+  },
+  {
+    "用例编号": "TC-60",
+    "状态码": 200,
+    "耗时s": 0.205,
+    "预期结果": "含 latitude/longitude/generationtime_ms/timezone/current_units/current",
+    "实际结果": "HTTP 200｜0.205s｜字段齐全",
+    "是否通过": "通过",
+    "响应摘要": "keys=latitude,longitude,generationtime_ms,utc_offset_seconds,timezone,timezone_abbreviation｜temp=14.8"
+  }
+]

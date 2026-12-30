@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.egg-info/
+.venv/
+venv/
+
+# Office / OS
+~$*.xlsx
+~$*.docx
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Secrets & local env
+.env
+*.pem
+*.key
+
+# Local package
+*.zip
